@@ -40,6 +40,9 @@ module.exports = {
         );
         console.log("Eski rütbe:", eskiRutbe);
         console.log("Yeni rütbe:", yeniRutbe);
+        console.log("Eski roller:", oldMember.roles.cache.map(r => `${r.name} (${r.id})`));
+        console.log("Yeni roller:", newMember.roles.cache.map(r => `${r.name} (${r.id})`));
+
         // Rütbe bulunamadıysa çık
         if (!eskiRutbe || !yeniRutbe) return;
 
@@ -56,6 +59,8 @@ module.exports = {
         const logKanal = newMember.guild.channels.cache.get(
             config.channels.divanKayit
         );
+        console.log("Duyuru kanalı bulundu mu?", !!duyuruKanal);
+        console.log("Log kanalı bulundu mu?", !!logKanal);
 
         let mesaj;
 

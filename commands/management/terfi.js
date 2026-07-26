@@ -85,7 +85,7 @@ module.exports = {
             } catch (err) {
                 console.error(err);
                 await interaction.reply({
-                    content: "❌ Rütbe değiştirilirken bir hata oluştu. Botun rol yetkisini kontrol et.",
+                    content: `❌ Hata oluştu:\n\`\`\`${err.message}\`\`\``,
                     ephemeral: true,
                 });
             }
@@ -93,10 +93,7 @@ module.exports = {
 
        
 
-        await interaction.reply({
-            content: `✅ ${member} başarıyla **${config.roles[rutbe].name}** makamına terfi ettirildi.`,
-            ephemeral: true,
-        });
+        
 
     },
 };

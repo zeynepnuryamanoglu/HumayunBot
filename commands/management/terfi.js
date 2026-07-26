@@ -73,10 +73,16 @@ module.exports = {
                 });
             }
             try {
-                if (eskiRutbe) {
-                    await member.roles.remove(eskiRutbe);
-                }
-                await member.roles.add(yeniRolId);
+                const roller = member.roles.cache
+                    .filter(role => !config.rutbeler.includes(role.id))
+                    .map(role => role.id);
+                roller.push(yeniRolId);
+                await member.roles.set(roller);
+            
+
+                    
+                
+                
 
                 await interaction.reply({
                     content: `✅ ${member} başarıyla **${config.roles[rutbe].name}** makamına terfi ettirildi.`,

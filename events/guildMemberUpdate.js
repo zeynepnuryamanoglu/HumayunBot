@@ -10,13 +10,15 @@ module.exports = {
 
     async execute(oldMember, newMember) {
         console.log("ROL DEĞİŞİMİ ALGILANDI:", newMember.user.tag);
-        const fetchedLogs = await newMember.guild.fetchAuditLogs({
-            limit:1,
-            type:25,
+        let yetkili = "Bilinmiyor";
+        try {
+            const fetchedLogs = await newMember.guild.fetchAuditLogs({
+                limit:1,
+                type:25,
 
         });
         const auditLog = fetchedLogs.entries.first();
-        let yetkili = "Bilinmiyor";
+        
         
         if(
             auditLog&&
@@ -24,6 +26,9 @@ module.exports = {
             auditLog.target.id === newMember.id
         ){
             yetkili = `<@${auditLog.executor.id}>`;
+        }
+        }catch(err){
+            console.log("Audit Log okunamadi. ");
         }
 
 

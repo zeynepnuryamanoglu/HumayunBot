@@ -38,6 +38,8 @@ module.exports = {
         const yeniRutbe = rutbeler.find(id =>
              newMember.roles.cache.has(id)
         );
+        console.log("Eski rütbe:", eskiRutbe);
+        console.log("Yeni rütbe:", yeniRutbe);
         // Rütbe bulunamadıysa çık
         if (!eskiRutbe || !yeniRutbe) return;
 

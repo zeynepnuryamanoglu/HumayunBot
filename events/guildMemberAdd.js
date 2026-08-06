@@ -5,6 +5,7 @@ module.exports = {
     name: Events.GuildMemberAdd,
 
     async execute(member) {
+        console.log("GuildMemberAdd ÇALIŞTI:", member.user.tag);
 
         // Yeni gelen üyeye Acemi Cariye rolü ver
         const acemiCariyeRol = "DISCORD_ID_PLACEHOLDER_13";

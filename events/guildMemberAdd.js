@@ -36,8 +36,8 @@ Sarayımıza teşrifinle birlikte hanemiz artık **${member.guild.memberCount} k
             .setThumbnail(member.user.displayAvatarURL())
             .setTimestamp();
 
-        // kanal.send({ embeds: [embed] });
-        console.log("TEST HOSGELDIN");
+            kanal.send({ embeds: [embed] });
+        
 
         const eskiInvites = member.client.invites.get(member.guild.id);
 
@@ -94,8 +94,8 @@ if (logKanal) {
         .setThumbnail(member.displayAvatarURL())
         .setTimestamp();
 
-    // await logKanal.send({ embeds: [logEmbed] });
-    console.log("TEST DAVET");
+        await logKanal.send({ embeds: [logEmbed] });
+    
 
 }
     },

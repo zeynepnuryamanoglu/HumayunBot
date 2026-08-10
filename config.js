@@ -5,6 +5,7 @@ module.exports = {
         divanDuyuru: "DISCORD_ID_PLACEHOLDER_02",
         divanKayit: "DISCORD_ID_PLACEHOLDER_03",
         davetLog: "DISCORD_ID_PLACEHOLDER_04",
+        sesTeyit: "DISCORD_ID_PLACEHOLDER_05",
     },
 
     roles: {

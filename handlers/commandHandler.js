@@ -2,25 +2,98 @@ const fs = require("fs");
 const path = require("path");
 
 module.exports = (client) => {
+
     client.commands = new Map();
 
-    const commandsPath = path.join(__dirname, "..", "commands");
+    const commandsPath = path.join(
+        __dirname,
+        "..",
+        "commands"
+    );
 
-    const commandFolders = fs.readdirSync(commandsPath);
+    const commandItems =
+        fs.readdirSync(commandsPath);
 
-    for (const folder of commandFolders) {
-        const folderPath = path.join(commandsPath, folder);
+    for (const item of commandItems) {
 
-        const commandFiles = fs
-            .readdirSync(folderPath)
-            .filter(file => file.endsWith(".js"));
+        const itemPath =
+            path.join(commandsPath, item);
 
-        for (const file of commandFiles) {
-            const command = require(path.join(folderPath, file));
 
-            client.commands.set(command.data.name, command);
+        // =====================================
+        // 📄 Direkt commands klasöründeki .js dosyaları
+        // =====================================
+
+        if (
+            fs.statSync(itemPath).isFile() &&
+            item.endsWith(".js")
+        ) {
+
+            const command =
+                require(itemPath);
+
+            if (
+                command.data &&
+                command.execute
+            ) {
+
+                client.commands.set(
+                    command.data.name,
+                    command
+                );
+
+            }
+
+            continue;
+
         }
+
+
+        // =====================================
+        // 📁 Alt klasörlerdeki komutlar
+        // =====================================
+
+        if (
+            fs.statSync(itemPath).isDirectory()
+        ) {
+
+            const commandFiles =
+                fs.readdirSync(itemPath)
+                    .filter(file =>
+                        file.endsWith(".js")
+                    );
+
+
+            for (const file of commandFiles) {
+
+                const commandPath =
+                    path.join(itemPath, file);
+
+                const command =
+                    require(commandPath);
+
+
+                if (
+                    command.data &&
+                    command.execute
+                ) {
+
+                    client.commands.set(
+                        command.data.name,
+                        command
+                    );
+
+                }
+
+            }
+
+        }
+
     }
 
-    console.log(`✅ ${client.commands.size} komut yüklendi.`);
+
+    console.log(
+        `✅ ${client.commands.size} komut yüklendi.`
+    );
+
 };

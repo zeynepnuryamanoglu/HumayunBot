@@ -4,6 +4,11 @@ module.exports = {
     name: Events.GuildMemberRemove,
 
     execute(member) {
+        console.log(
+            "🚪 ÜYE ÇIKIŞ EVENTİ:",
+            member.user.tag,
+            member.guild.name
+        );
         const kanal = member.guild.channels.cache.find(
             kanal => kanal.name === "🚪・vekayinâme"
         );

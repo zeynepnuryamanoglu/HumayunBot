@@ -1,42 +1,134 @@
 require("dotenv").config();
 
 const { REST, Routes } = require("discord.js");
+
 const fs = require("fs");
 const path = require("path");
 
 const commands = [];
 
-const commandsPath = path.join(__dirname, "commands");
-const commandFolders = fs.readdirSync(commandsPath);
+const commandsPath = path.join(
+    __dirname,
+    "commands"
+);
 
-for (const folder of commandFolders) {
-    const folderPath = path.join(commandsPath, folder);
-    const commandFiles = fs
-        .readdirSync(folderPath)
-        .filter(file => file.endsWith(".js"));
+const commandItems =
+    fs.readdirSync(commandsPath);
 
-    for (const file of commandFiles) {
-        const command = require(path.join(folderPath, file));
-        commands.push(command.data.toJSON());
+
+for (const item of commandItems) {
+
+    const itemPath =
+        path.join(commandsPath, item);
+
+
+    // ==========================================
+    // 📄 Commands klasöründeki direkt .js dosyaları
+    // ==========================================
+
+    if (
+        fs.statSync(itemPath).isFile() &&
+        item.endsWith(".js")
+    ) {
+
+        const command =
+            require(itemPath);
+
+        if (command.data) {
+
+            commands.push(
+                command.data.toJSON()
+            );
+
+        }
+
+        continue;
+
     }
+
+
+    // ==========================================
+    // 📁 Alt klasörlerdeki komutlar
+    // ==========================================
+
+    if (fs.statSync(itemPath).isDirectory()) {
+
+        const commandFiles =
+            fs.readdirSync(itemPath)
+                .filter(file =>
+                    file.endsWith(".js")
+                );
+
+
+        for (const file of commandFiles) {
+
+            const command =
+                require(
+                    path.join(
+                        itemPath,
+                        file
+                    )
+                );
+
+
+            if (command.data) {
+
+                commands.push(
+                    command.data.toJSON()
+                );
+
+            }
+
+        }
+
+    }
+
 }
 
-const rest = new REST({ version: "10" }).setToken(process.env.TOKEN);
+
+const rest =
+    new REST({ version: "10" })
+        .setToken(process.env.TOKEN);
+
 
 (async () => {
-    try {
-        console.log("🔄 Slash komutları yükleniyor...");
 
-        await rest.put(
-            Routes.applicationGuildCommands(
-                process.env.CLIENT_ID,
-                process.env.GUILD_ID
-            ),
-            { body: commands }
+    try {
+
+        console.log(
+            `🔄 ${commands.length} slash komutu yükleniyor...`
         );
 
-        console.log("✅ Slash komutları başarıyla yüklendi.");
+
+        await rest.put(
+
+            Routes.applicationGuildCommands(
+
+                process.env.CLIENT_ID,
+
+                process.env.GUILD_ID
+
+            ),
+
+            {
+                body: commands,
+            }
+
+        );
+
+
+        console.log(
+            "✅ Slash komutları başarıyla yüklendi."
+        );
+
+
     } catch (error) {
-        console.error(error);
+
+        console.error(
+            "❌ Deploy hatası:",
+            error
+        );
+
     }
+
 })();

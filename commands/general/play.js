@@ -1,21 +1,8 @@
 const { SlashCommandBuilder } = require("discord.js");
 
-const {
-    joinChannel,
-    playSong,
-    getPlayer,
-    getQueue,
-    getCurrentSong,
-    setPanelMessage,
-    getPanelMessage,
-    deleteOldMusicPanels,
-} = require("../../music/musicManager");
+const { enqueueSong, getPlaybackRevision } = require("../../music/musicManager");
 
-const {
-    createMusicPanel,
-} = require("../../music/musicPanel");
-
-const play = require("play-dl");
+const { resolveSong } = require("../../music/youtubeResolver");
 
 module.exports = {
 
@@ -47,177 +34,27 @@ module.exports = {
 
         try {
 
+            const revision = getPlaybackRevision(interaction.guild.id);
+
             await interaction.deferReply({
                 ephemeral: true,
             });
 
-            let url;
-            let title = sarki;
-
-            // ==========================
-            // 🔎 YOUTUBE ARAMA
-            // ==========================
-
-            if (play.yt_validate(sarki) === "video") {
-
-                url = sarki;
-
-            } else {
-
-                const sonuclar = await play.search(
-                    sarki,
-                    {
-                        limit: 1,
-                        source: {
-                            youtube: "video",
-                        },
-                    }
-                );
-
-                if (
-                    !sonuclar ||
-                    sonuclar.length === 0
-                ) {
-                    return interaction.editReply(
-                        "❌ Bu şarkıyı YouTube'da bulamadım."
-                    );
-                }
-
-                const video = sonuclar[0];
-
-                title = video.title;
-                url = video.url;
-
-                console.log(
-                    "YouTube sonucu:",
-                    title,
-                    url
-                );
-            }
-
-            const song = {
-                title,
-                url,
-            };
-
-            const guildId =
-                interaction.guild.id;
-
-            const player = getPlayer(guildId);
-            const queue = getQueue(guildId);
-
-            // ==========================
-            // 🎵 ZATEN MÜZİK ÇALIYORSA
-            // ==========================
-
-            const currentSong =
-                getCurrentSong(guildId);
-
-            if (currentSong) {
-
-                queue.push(song);
-
-                console.log(
-                    "📋 Kuyruğa eklendi:",
-                    title
-                );
-
-                return interaction.editReply(
-                    `📋 **${title}** sıraya eklendi.\n\n` +
-                    `🎵 Sıradaki konum: **${queue.length}**`
-                );
-            }
-
-            // ==========================
-            // 🎙️ SES KANALINA BAĞLAN
-            // ==========================
-
-            await joinChannel(kanal);
-
-            // ==========================
-            // ▶️ İLK ŞARKI
-            // ==========================
-
-            await playSong(
-                guildId,
-                song
+            const song = await resolveSong(sarki);
+            const result = await enqueueSong(
+                interaction.guild.id, kanal, song, interaction.channel, revision
             );
-
-            // ==========================
-            // 🎛️ MÜZİK PANELİ
-            // ==========================
-
-            const eskiPanel =
-                getPanelMessage(guildId);
-
-            if (!eskiPanel) {
-
-    // 🧹 Bot yeniden başladıysa Discord'da
-    // kalmış eski müzik panellerini temizle
-    await deleteOldMusicPanels(interaction.channel);
-
-    const yeniPanel =
-        await interaction.channel.send(
-            createMusicPanel(
-                title,
-                url,
-                false
-            )
-        );
-
-    setPanelMessage(
-        guildId,
-        yeniPanel
-    );
-
-} else {
-
-                // Var olan paneli kullan
-                try {
-
-                    await eskiPanel.edit(
-                        createMusicPanel(
-                            title,
-                            url,
-                            false
-                        )
-                    );
-
-                } catch (err) {
-
-                    console.log(
-                        "⚠️ Eski panel bulunamadı, yeni panel oluşturuluyor."
-                    );
-
-                    const yeniPanel =
-                        await interaction.channel.send(
-                            createMusicPanel(
-                                title,
-                                url,
-                                false
-                            )
-                        );
-
-                    setPanelMessage(
-                        guildId,
-                        yeniPanel
-                    );
-                }
-            }
-
-            // ==========================
-            // ✅ KOMUT CEVABI
-            // ==========================
-
             await interaction.editReply(
-                `🎵 **${title}** çalıyor!`
+                result.queued
+                    ? `📋 **${song.title}** sıraya eklendi.\n\n🎵 Sıradaki konum: **${result.position}**`
+                    : `🎵 **${result.song.title}** çalıyor!`
             );
 
         } catch (err) {
 
             console.error(
                 "Müzik oynatma hatası:",
-                err
+                err.code || err.message
             );
 
             if (
@@ -225,7 +62,9 @@ module.exports = {
                 interaction.replied
             ) {
                 await interaction.editReply(
-                    "❌ Şarkıyı çalarken bir hata oluştu."
+                    err.code === "MUSIC_CANCELLED"
+                        ? "ℹ️ Oynatma isteği durdurma veya geçme işlemiyle iptal edildi."
+                        : `❌ Şarkı çalınamadı: ${err.message}`
                 );
             }
         }

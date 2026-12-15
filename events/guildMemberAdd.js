@@ -47,7 +47,7 @@ Seni sarayda görmekten memnuniyet duyuyoruz. 🏰`
         // 🌱 ACEMİ CARİYE ROLÜ
         // ==========================
 
-        const acemiCariyeRol = "DISCORD_ID_PLACEHOLDER_13";
+        const acemiCariyeRol = config.roles.acemiCariye.id;
 
         try {
             if (!member.roles.cache.has(acemiCariyeRol)) {

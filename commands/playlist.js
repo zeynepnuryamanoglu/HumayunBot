@@ -69,6 +69,10 @@ module.exports = {
 
     async execute(interaction) {
 
+        for (const [id, pending] of pendingSongs) {
+            if (pending.expiresAt <= Date.now()) pendingSongs.delete(id);
+        }
+
         const subcommand =
             interaction.options.getSubcommand();
 
@@ -116,11 +120,14 @@ module.exports = {
 
             pendingSongs.set(
 
-                interaction.user.id,
+                interaction.id,
 
                 {
 
                     query: songQuery,
+
+                    userId: interaction.user.id,
+                    guildId: interaction.guild.id,
 
                     expiresAt:
                         Date.now() + 5 * 60 * 1000,
@@ -151,7 +158,7 @@ module.exports = {
                 new StringSelectMenuBuilder()
 
                     .setCustomId(
-                        "slash_playlist_select_add_song"
+                        `slash_playlist_select_add_song:${interaction.id}`
                     )
 
                     .setPlaceholder(

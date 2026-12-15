@@ -14,8 +14,6 @@ const {
     createGamePanel,
 } = require("../game/gamePanel");
 
-const { spawn } = require("child_process");
-const path = require("path");
 
 
 const {
@@ -55,19 +53,33 @@ const {
     stopMusic,
     toggleLoop,
     playPlaylist,
-    getPanelMessage,
-    setPanelMessage,
-    deleteOldMusicPanels,
+    skipSong,
+    setPaused,
+    refreshMusicPanel,
+    getPlaybackRevision,
 } = require("../music/musicManager");
 
 
-const {
-    createMusicPanel,
-} = require("../music/musicPanel");
+const { resolveSong } = require("../music/youtubeResolver");
 
 
-const play = require("play-dl");
-
+async function replyMusicError(interaction, error) {
+    console.error("Müzik etkileşimi hatası:", error.code || error.message);
+    const content = error.code === "MUSIC_CANCELLED"
+        ? "ℹ️ Müzik işlemi durdurma veya geçme isteğiyle iptal edildi."
+        : "❌ Müzik işlemi tamamlanamadı. Yeniden dene; sorun sürerse botun müzik hata kaydını kontrol et.";
+    try {
+        if ((interaction.deferred || interaction.replied) && interaction.customId?.startsWith("music_")) {
+            await interaction.followUp({ content, ephemeral: true });
+        } else if (interaction.deferred || interaction.replied) {
+            await interaction.editReply({ content, components: [] });
+        } else {
+            await interaction.reply({ content, ephemeral: true });
+        }
+    } catch (replyError) {
+        console.error("Müzik hata yanıtı gönderilemedi:", replyError.code || replyError.message);
+    }
+}
 
 module.exports = {
 
@@ -858,6 +870,7 @@ if (interaction.customId === "shop_game") {
             // 🎶 PLAYLIST ANA MENÜSÜ
             // =====================================================
 
+            try {
             if (interaction.customId === "music_playlist") {
 
                 const row =
@@ -1019,9 +1032,7 @@ if (interaction.customId === "shop_game") {
 
                             `**${index + 1}. 🎶 ${playlist.name}**\n` +
 
-                            `🎵 ${playlist.songs.length} şarkı\n` +
-
-                            `👤 Oluşturan: ${playlist.createdBy.username}\n\n`;
+                            `🎵 ${playlist.songs.length} şarkı\n\n`;
 
                     }
                 );
@@ -1349,765 +1360,110 @@ if (interaction.customId === "shop_game") {
             // ▶️ PLAYLISTİ ŞİMDİ ÇAL
             // =====================================================
 
-            if (
-                interaction.customId.startsWith(
-                    "playlist_play_now:"
-                )
-            ) {
-
-                const playlistId =
-                    interaction.customId.split(":")[1];
-
-
-                const voiceChannel =
-                    interaction.member.voice.channel;
-
-
-                if (!voiceChannel) {
-
-                    return interaction.reply({
-
-                        content:
-                            "🎙️ Önce bir ses kanalına katılmalısın!",
-
-                        ephemeral: true,
-
-                    });
-
-                }
-
-
-                const {
-                    getPlaylist,
-                } = require(
-                    "../music/playlistManager"
-                );
-
-
-                const playlist =
-                    getPlaylist(playlistId);
-
-
-                if (!playlist) {
-
-                    return interaction.reply({
-
-                        content:
-                            "❌ Playlist bulunamadı.",
-
-                        ephemeral: true,
-
-                    });
-
-                }
-
-
-                if (
-                    !playlist.songs ||
-                    playlist.songs.length === 0
-                ) {
-
-                    return interaction.reply({
-
-                        content:
-                            "📭 Bu playlistte hiç şarkı yok.",
-
-                        ephemeral: true,
-
-                    });
-
-                }
-
-
-                await interaction.deferUpdate();
-
-
-                try {
-
-                    await stopMusic(
-                        guildId
-                    );
-
-
-                    const success =
-                        await playPlaylist(
-
-                            guildId,
-
-                            voiceChannel,
-
-                            playlist
-
-                        );
-
-
-                    if (!success) {
-
-                        return interaction.editReply({
-
-                            content:
-                                "❌ Playlist başlatılamadı.",
-
-                            components: [],
-
-                        });
-
-                    }
-
-
-                    const currentSong =
-                        getCurrentSong(guildId);
-
-
-                    if (!currentSong) {
-
-                        return interaction.editReply({
-
-                            content:
-                                "❌ Playlist başladı ancak şarkı bilgisi alınamadı.",
-
-                            components: [],
-
-                        });
-
-                    }
-
-
-                    // =============================================
-                    // 🎛️ MÜZİK PANELİNİ OLUŞTUR / GÜNCELLE
-                    // =============================================
-
-                    const eskiPanel =
-                        getPanelMessage(guildId);
-
-
-                    if (!eskiPanel) {
-
-                        await deleteOldMusicPanels(
-                            interaction.channel
-                        );
-
-
-                        const yeniPanel =
-                            await interaction.channel.send(
-
-                                createMusicPanel(
-
-                                    currentSong.title,
-
-                                    currentSong.url,
-
-                                    false
-
-                                )
-
-                            );
-
-
-                        setPanelMessage(
-                            guildId,
-                            yeniPanel
-                        );
-
-                    } else {
-
-                        try {
-
-                            await eskiPanel.edit(
-
-                                createMusicPanel(
-
-                                    currentSong.title,
-
-                                    currentSong.url,
-
-                                    false
-
-                                )
-
-                            );
-
-                        } catch (err) {
-
-                            const yeniPanel =
-                                await interaction.channel.send(
-
-                                    createMusicPanel(
-
-                                        currentSong.title,
-
-                                        currentSong.url,
-
-                                        false
-
-                                    )
-
-                                );
-
-
-                            setPanelMessage(
-                                guildId,
-                                yeniPanel
-                            );
-
-                        }
-
-                    }
-
-
-                    return interaction.editReply({
-
-                        content:
-
-                            `▶️ **${playlist.name}** şimdi çalıyor!\n\n` +
-
-                            `🎵 ${playlist.songs.length} şarkı başlatıldı.`,
-
-                        components: [],
-
-                    });
-
-                } catch (err) {
-
-                    console.error(
-                        "❌ Playlist başlatılırken hata:",
-                        err
-                    );
-
-
-                    return interaction.editReply({
-
-                        content:
-                            "❌ Playlist başlatılırken bir hata oluştu.",
-
-                        components: [],
-
-                    });
-
-                }
-
-            }
-
-
-            // =====================================================
-            // 📋 PLAYLISTİ SIRAYA EKLE
-            // =====================================================
 
             if (
-                interaction.customId.startsWith(
-                    "playlist_play_queue:"
-                )
+                interaction.customId.startsWith("playlist_play_now:") ||
+                interaction.customId.startsWith("playlist_play_queue:")
             ) {
-
-                const playlistId =
-                    interaction.customId.split(":")[1];
-
-
-                const voiceChannel =
-                    interaction.member.voice.channel;
-
-
-                if (!voiceChannel) {
-
-                    return interaction.reply({
-
-                        content:
-                            "🎙️ Önce bir ses kanalına katılmalısın!",
-
-                        ephemeral: true,
-
-                    });
-
-                }
-
-
-                const {
-                    getPlaylist,
-                } = require(
-                    "../music/playlistManager"
-                );
-
-
-                const playlist =
-                    getPlaylist(playlistId);
-
-
-                if (!playlist) {
-
-                    return interaction.reply({
-
-                        content:
-                            "❌ Playlist bulunamadı.",
-
-                        ephemeral: true,
-
-                    });
-
-                }
-
-
-                if (
-                    !playlist.songs ||
-                    playlist.songs.length === 0
-                ) {
-
-                    return interaction.reply({
-
-                        content:
-                            "📭 Bu playlistte hiç şarkı yok.",
-
-                        ephemeral: true,
-
-                    });
-
-                }
-
-
+                const playlistId = interaction.customId.split(":")[1];
+                const voiceChannel = interaction.member.voice.channel;
+                if (!voiceChannel) return interaction.reply({
+                    content: "🎙️ Önce bir ses kanalına katılmalısın!", ephemeral: true,
+                });
+                const { getPlaylist } = require("../music/playlistManager");
+                const playlist = getPlaylist(playlistId);
+                if (!playlist?.songs?.length) return interaction.reply({
+                    content: "📭 Playlist bulunamadı veya içinde şarkı yok.", ephemeral: true,
+                });
+                let revision = getPlaybackRevision(guildId);
                 await interaction.deferUpdate();
-
-
-                try {
-
-                    const success =
-                        await playPlaylist(
-
-                            guildId,
-
-                            voiceChannel,
-
-                            playlist
-
-                        );
-
-
-                    if (!success) {
-
-                        return interaction.editReply({
-
-                            content:
-                                "❌ Playlist sıraya eklenemedi.",
-
-                            components: [],
-
-                        });
-
-                    }
-
-
-                    return interaction.editReply({
-
-                        content:
-
-                            `📋 **${playlist.name}** müzik sırasına eklendi!\n\n` +
-
-                            `🎵 ${playlist.songs.length} şarkı eklendi.`,
-
-                        components: [],
-
-                    });
-
-                } catch (err) {
-
-                    console.error(
-                        "❌ Playlist sıraya eklenirken hata:",
-                        err
-                    );
-
-
-                    return interaction.editReply({
-
-                        content:
-                            "❌ Playlist sıraya eklenirken bir hata oluştu.",
-
-                        components: [],
-
-                    });
-
-                }
-
+                if (interaction.customId.startsWith("playlist_play_now:")) revision = await stopMusic(guildId, revision);
+                const success = await playPlaylist(guildId, voiceChannel, playlist, interaction.channel, revision);
+                return interaction.editReply({
+                    content: success
+                        ? `🎶 **${playlist.name}** müzik sırasına alındı.\n🎵 Şimdi çalan: **${getCurrentSong(guildId)?.title || "-"}**`
+                        : "❌ Playlistteki şarkılar oynatılamadı.",
+                    components: [],
+                });
             }
-
-
-            // =====================================================
-            // ⏮️ ÖNCEKİ ŞARKI
-            // =====================================================
 
             if (interaction.customId === "music_previous") {
-
-                const player = getPlayer(guildId);
-
-
-                if (
-                    player.state.status !== "playing" &&
-                    player.state.status !== "paused"
-                ) {
-
-                    return interaction.reply({
-
-                        content:
-                            "⏮️ Şu anda çalan bir şarkı yok.",
-
-                        ephemeral: true,
-
-                    });
-
-                }
-
-
                 await interaction.deferUpdate();
-
-
-                try {
-
-                    const previousSong =
-                        await playPrevious(guildId);
-
-
-                    if (!previousSong) {
-
-                        return interaction.followUp({
-
-                            content:
-                                "⏮️ Geri dönülecek önceki şarkı yok.",
-
-                            ephemeral: true,
-
-                        });
-
-                    }
-
-                } catch (err) {
-
-                    console.error(
-                        "❌ Önceki şarkıya geçilirken hata:",
-                        err
-                    );
-
-                }
-
-
+                const previous = await playPrevious(guildId);
+                if (!previous) await interaction.followUp({
+                    content: "⏮️ Geri dönülecek önceki şarkı yok.", ephemeral: true,
+                });
                 return;
-
             }
 
-
-            // =====================================================
-            // ⏸️ DURAKLAT
-            // =====================================================
-
-            if (interaction.customId === "music_pause") {
-
-                const player = getPlayer(guildId);
-
-
-                if (player.state.status !== "playing") {
-
-                    return interaction.reply({
-
-                        content:
-                            "⏸️ Şu anda çalan bir şarkı yok.",
-
-                        ephemeral: true,
-
-                    });
-
-                }
-
-
-                const currentSong =
-                    getCurrentSong(guildId);
-
-
-                player.pause();
-
-
-                return interaction.update(
-
-                    createMusicPanel(
-
-                        currentSong?.title ||
-                        "Bilinmeyen Şarkı",
-
-                        currentSong?.url || "",
-
-                        true
-
-                    )
-
-                );
-
+            if (interaction.customId === "music_pause" || interaction.customId === "music_resume") {
+                await interaction.deferUpdate();
+                const changed = await setPaused(guildId, interaction.customId === "music_pause");
+                if (!changed) await interaction.followUp({
+                    content: "ℹ️ Oynatıcı bu işlem için uygun durumda değil.", ephemeral: true,
+                });
+                return;
             }
-
-
-            // =====================================================
-            // ▶️ DEVAM ET
-            // =====================================================
-
-            if (interaction.customId === "music_resume") {
-
-                const player = getPlayer(guildId);
-
-
-                if (player.state.status !== "paused") {
-
-                    return interaction.reply({
-
-                        content:
-                            "▶️ Şu anda duraklatılmış bir müzik yok.",
-
-                        ephemeral: true,
-
-                    });
-
-                }
-
-
-                const currentSong =
-                    getCurrentSong(guildId);
-
-
-                player.unpause();
-
-
-                return interaction.update(
-
-                    createMusicPanel(
-
-                        currentSong?.title ||
-                        "Bilinmeyen Şarkı",
-
-                        currentSong?.url || "",
-
-                        false
-
-                    )
-
-                );
-
-            }
-
-
-            // =====================================================
-            // ⏹️ MÜZİĞİ DURDUR
-            // =====================================================
 
             if (interaction.customId === "music_stop") {
-
                 await interaction.deferUpdate();
-
-
-                try {
-
-                    await stopMusic(guildId);
-
-
-                    await interaction.message.edit({
-
-                        content:
-                            "⏹️ **Müzik durduruldu.**\n" +
-                            "🎙️ Hümayun ses kanalından ayrıldı.",
-
-                        embeds: [],
-
-                        components: [],
-
-                    });
-
-
-                } catch (err) {
-
-                    console.error(
-                        "❌ Müzik durdurulurken hata:",
-                        err
-                    );
-
-                }
-
-
+                await stopMusic(guildId);
                 return;
-
             }
-
-
-            // =====================================================
-            // ⏭️ ŞARKIYI GEÇ
-            // =====================================================
 
             if (interaction.customId === "music_skip") {
-
                 const player = getPlayer(guildId);
-
-                const queue =
-                    getQueue(guildId);
-
-
-                if (
-                    player.state.status !== "playing" &&
-                    player.state.status !== "paused"
-                ) {
-
-                    return interaction.reply({
-
-                        content:
-                            "⏭️ Şu anda çalan bir şarkı yok.",
-
-                        ephemeral: true,
-
-                    });
-
+                if (!["playing", "paused", "buffering", "autopaused"].includes(player.state.status)) {
+                    return interaction.reply({ content: "⏭️ Şu anda çalan bir şarkı yok.", ephemeral: true });
                 }
-
-
                 await interaction.deferUpdate();
-
-
-                player.stop();
-
-
-                if (queue.length === 0) {
-
-                    return;
-
-                }
-
-
+                await skipSong(guildId);
                 return;
-
             }
-
-
-            // =====================================================
-            // 🔁 DÖNGÜ
-            // =====================================================
 
             if (interaction.customId === "music_loop") {
-
-                const currentSong =
-                    getCurrentSong(guildId);
-
-
-                if (!currentSong) {
-
-                    return interaction.reply({
-
-                        content:
-                            "🔁 Şu anda döngüye alınacak bir şarkı yok.",
-
-                        ephemeral: true,
-
-                    });
-
-                }
-
-
-                const loopEnabled =
-                    toggleLoop(guildId);
-
-
-                return interaction.reply({
-
-                    content:
-
-                        loopEnabled
-
-                            ? "🔁 **Şarkı döngüsü açıldı!** Bu şarkı tekrar edecek."
-
-                            : "➡️ **Şarkı döngüsü kapatıldı!** Şarkılar normal şekilde devam edecek.",
-
-                    ephemeral: true,
-
+                if (!getCurrentSong(guildId)) return interaction.reply({
+                    content: "🔁 Şu anda döngüye alınacak bir şarkı yok.", ephemeral: true,
                 });
-
+                const enabled = toggleLoop(guildId);
+                await interaction.reply({
+                    content: enabled ? "🔁 Şarkı döngüsü açıldı!" : "➡️ Şarkı döngüsü kapatıldı!",
+                    ephemeral: true,
+                });
+                await refreshMusicPanel(guildId);
+                return;
             }
-
-
-            // =====================================================
-            // 📋 MÜZİK SIRASI
-            // =====================================================
 
             if (interaction.customId === "music_queue") {
-
-                const queue =
-                    getQueue(guildId);
-
-                const currentSong =
-                    getCurrentSong(guildId);
-
-
-                if (
-                    !currentSong &&
-                    queue.length === 0
-                ) {
-
-                    return interaction.reply({
-
-                        content:
-                            "📋 Müzik sırası şu anda boş.",
-
-                        ephemeral: true,
-
-                    });
-
-                }
-
-
-                let description = "";
-
-
-                if (currentSong) {
-
-                    description +=
-                        `🎵 **Şimdi Çalıyor**\n` +
-                        `**${currentSong.title}**\n\n`;
-
-                }
-
-
-                if (queue.length > 0) {
-
-                    description +=
-                        "📋 **Sıradaki Şarkılar**\n\n";
-
-
-                    queue.forEach((song, index) => {
-
-                        description +=
-                            `**${index + 1}.** ${song.title}\n`;
-
-                    });
-
-                } else {
-
-                    description +=
-                        "📭 Kuyrukta başka şarkı yok.";
-
-                }
-
-
+                const queue = getQueue(guildId);
+                const current = getCurrentSong(guildId);
+                let description = current
+                    ? `🎵 **Şimdi Çalıyor**\n**${current.title.slice(0, 500)}**\n\n`
+                    : "📭 Şu anda çalan bir şarkı yok.\n\n";
+                description += queue.length
+                    ? queue.slice(0, 20).map((song, index) => `**${index + 1}.** ${song.title.slice(0, 120)}`).join("\n")
+                    : "📭 Kuyrukta başka şarkı yok.";
+                if (queue.length > 20) description += `\n… ve ${queue.length - 20} şarkı daha.`;
                 return interaction.reply({
-
-                    embeds: [
-                        {
-                            color: 0x800000,
-
-                            title:
-                                "📋 Hümayun Müzik Sırası",
-
-                            description,
-
-                            footer: {
-                                text:
-                                    `Toplam ${queue.length} şarkı sırada`,
-                            },
-                        },
-                    ],
-
+                    embeds: [{ color: 0x800000, title: "📋 Hümayun Müzik Sırası", description,
+                        footer: { text: `Toplam ${queue.length} şarkı sırada` } }],
                     ephemeral: true,
-
                 });
-
             }
 
+            if (interaction.customId === "music_lyrics") {
+                const current = getCurrentSong(guildId);
+                return interaction.reply({
+                    content: current
+                        ? `🎤 **${current.title.slice(0, 300)}** için [şarkı sözlerini ara](https://www.google.com/search?q=${encodeURIComponent(current.title + " şarkı sözleri")}).`
+                        : "🎤 Şu anda çalan bir şarkı yok.",
+                    ephemeral: true,
+                });
+            }
+
+            } catch (error) {
+                await replyMusicError(interaction, error);
+            }
 
             return;
 
@@ -2119,6 +1475,7 @@ if (interaction.customId === "shop_game") {
         // =====================================================
 
         if (interaction.isStringSelectMenu()) {
+            try {
             console.log("📩 SELECT MENU:", interaction.customId);
 
             // =================================================
@@ -2191,6 +1548,41 @@ if (interaction.customId === "shop_game") {
             // =================================================
             // 🎵 PLAYLIST'E ŞARKI EKLEMEK İÇİN PLAYLIST SEÇ
             // =================================================
+
+
+            if (
+                interaction.customId === "slash_playlist_select_add_song" ||
+                interaction.customId.startsWith("slash_playlist_select_add_song:")
+            ) {
+                const { pendingSongs } = require("../commands/playlist");
+                const requestId = interaction.customId.includes(":")
+                    ? interaction.customId.split(":")[1] : interaction.user.id;
+                const pending = pendingSongs.get(requestId);
+                if (!pending || pending.expiresAt <= Date.now() ||
+                    (pending.userId && pending.userId !== interaction.user.id) ||
+                    (pending.guildId && pending.guildId !== interaction.guild.id)) {
+                    return interaction.reply({
+                        content: "⌛ Bu şarkı ekleme isteği geçersiz veya süresi dolmuş. /playlist ekle komutunu yeniden kullan.",
+                        ephemeral: true,
+                    });
+                }
+                pendingSongs.delete(requestId);
+                await interaction.deferUpdate();
+                const { getPlaylist, addSongToPlaylist } = require("../music/playlistManager");
+                const playlistId = interaction.values[0];
+                const playlist = getPlaylist(playlistId);
+                if (!playlist) return interaction.editReply({
+                    content: "❌ Playlist artık bulunamıyor.", components: [],
+                });
+                const song = await resolveSong(pending.query);
+                if (!addSongToPlaylist(playlistId, song)) return interaction.editReply({
+                    content: "❌ Playlist artık bulunamıyor.", components: [],
+                });
+                return interaction.editReply({
+                    content: `🎵 **${song.title.slice(0, 500)}** başarıyla **${playlist.name}** playlistine eklendi!`,
+                    components: [],
+                });
+            }
 
             if (interaction.customId === "playlist_select_add_song") {
     console.log("📋 Playlist seçim menüsü tetiklendi.");
@@ -2297,6 +1689,10 @@ if (interaction.customId === "shop_game") {
             }
 
 
+            } catch (error) {
+                await replyMusicError(interaction, error);
+            }
+
             return;
 
         }
@@ -2307,6 +1703,7 @@ if (interaction.customId === "shop_game") {
         // =====================================================
 
         if (interaction.isModalSubmit()) {
+            try {
 
 
             // =================================================
@@ -2332,15 +1729,7 @@ if (interaction.customId === "shop_game") {
 
 
                 const playlist =
-                    createPlaylist(
-
-                        playlistName,
-
-                        interaction.user.id,
-
-                        interaction.user.username
-
-                    );
+                    createPlaylist(playlistName);
 
 
                 if (!playlist) {
@@ -2398,80 +1787,7 @@ if (interaction.customId === "shop_game") {
 
                 try {
 
-                    let songUrl;
-                    let songTitle;
-
-
-                    // =================================================
-                    // 🔗 YOUTUBE LİNKİ VERİLDİYSE
-                    // =================================================
-
-                    if (
-                        play.yt_validate(songQuery) ===
-                        "video"
-                    ) {
-
-                        songUrl = songQuery;
-
-
-                        const info =
-                            await play.video_info(songUrl);
-
-
-                        songTitle =
-                            info.video_details.title;
-
-                    }
-
-
-                    // =================================================
-                    // 🔍 ŞARKI ADIYLA ARAMA
-                    // =================================================
-
-                    else {
-
-                        const results =
-                            await play.search(
-
-                                songQuery,
-
-                                {
-
-                                    limit: 1,
-
-                                    source: {
-                                        youtube: "video",
-                                    },
-
-                                }
-
-                            );
-
-
-                        if (
-                            !results ||
-                            results.length === 0
-                        ) {
-
-                            return interaction.editReply(
-                                "❌ Şarkıyı YouTube'da bulamadım."
-                            );
-
-                        }
-
-
-                        const video =
-                            results[0];
-
-
-                        songTitle =
-                            video.title;
-
-                        songUrl =
-                            video.url;
-
-                    }
-
+                    const { title: songTitle, url: songUrl } = await resolveSong(songQuery);
 
                     const {
                         addSongToPlaylist,
@@ -2533,6 +1849,10 @@ if (interaction.customId === "shop_game") {
 
             }
 
+
+            } catch (error) {
+                await replyMusicError(interaction, error);
+            }
 
             return;
 

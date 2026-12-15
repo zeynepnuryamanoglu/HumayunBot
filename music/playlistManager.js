@@ -39,7 +39,7 @@ function loadPlaylists() {
             err
         );
 
-        return {};
+        throw err;
 
     }
 
@@ -52,10 +52,12 @@ function loadPlaylists() {
 
 function savePlaylists(playlists) {
 
+    const temporaryPath = `${playlistPath}.tmp`;
+
     try {
 
         fs.writeFileSync(
-            playlistPath,
+            temporaryPath,
             JSON.stringify(
                 playlists,
                 null,
@@ -63,12 +65,22 @@ function savePlaylists(playlists) {
             )
         );
 
+        fs.renameSync(temporaryPath, playlistPath);
+
     } catch (err) {
+
+        try {
+            if (fs.existsSync(temporaryPath)) fs.unlinkSync(temporaryPath);
+        } catch {
+            // Preserve the original save error and the existing playlist file.
+        }
 
         console.error(
             "❌ Playlistler kaydedilemedi:",
             err
         );
+
+        throw err;
 
     }
 
@@ -90,11 +102,7 @@ function getPlaylists() {
 // ➕ PLAYLIST OLUŞTUR
 // ==========================
 
-function createPlaylist(
-    name,
-    userId,
-    username
-) {
+function createPlaylist(name) {
 
     const playlists = loadPlaylists();
 
@@ -111,14 +119,6 @@ function createPlaylist(
     playlists[id] = {
 
         name,
-
-        createdBy: {
-
-            id: userId,
-
-            username,
-
-        },
 
         songs: [],
 

@@ -1,155 +1,252 @@
 {
-    "777": {
-        "name": "777",
-        "songs": [],
-        "createdAt": "2026-10-30T12:50:47.176Z"
-    },
-    "hareme_ozel": {
-        "name": "HAREME OZEL",
-        "songs": [
-            {
-                "title": "Candan Erçetin - Gamsız Hayat",
-                "url": "https://www.youtube.com/watch?v=H450BoeBA8c"
+    "777":  {
+                "name":  "777",
+                "songs":  [
+                              {
+                                  "title":  "manifest X Ajda Pekkan - Hileli | Official Music Video",
+                                  "url":  "https://www.youtube.com/watch?v=kXKhNI4DLHM"
+                              },
+                              {
+                                  "title":  "Edis - Yalancı Şahidim (Live \u002725)",
+                                  "url":  "https://www.youtube.com/watch?v=e6MeqG1M1K8"
+                              },
+                              {
+                                  "title":  "Yalın - Akşamüstü (Official Video)",
+                                  "url":  "https://www.youtube.com/watch?v=h0mQWe-EPcw"
+                              },
+                              {
+                                  "title":  "TARKAN - Arada Bir (Official Music Video)",
+                                  "url":  "https://www.youtube.com/watch?v=JbOrMOTZUtM"
+                              },
+                              {
+                                  "title":  "Murat Dalkılıç - Derine",
+                                  "url":  "https://www.youtube.com/watch?v=rKNbGA0LDQk"
+                              },
+                              {
+                                  "title":  "Sezen Aksu - Aşktan Ne Haber (Official Audio)",
+                                  "url":  "https://www.youtube.com/watch?v=Ne3uIrZaWUY"
+                              },
+                              {
+                                  "title":  "Ozan Çolakoğlu feat Yalın - Kalpten Dudağa",
+                                  "url":  "https://www.youtube.com/watch?v=kZKrzFQLfaY"
+                              },
+                              {
+                                  "title":  "Yalın - Cumhuriyet (Official Video)",
+                                  "url":  "https://www.youtube.com/watch?v=G7rrr56zT1g"
+                              },
+                              {
+                                  "title":  "Hande Yener - Aşkın Ateşi",
+                                  "url":  "https://www.youtube.com/watch?v=iC8pSeoHphI"
+                              },
+                              {
+                                  "title":  "Yalın - Tatlıyla Balla (Official Video)",
+                                  "url":  "https://www.youtube.com/watch?v=RCqGRErhr4k"
+                              },
+                              {
+                                  "title":  "Emel Müftüoğlu - Hovarda",
+                                  "url":  "https://www.youtube.com/watch?v=O1wyl6sbZyI"
+                              },
+                              {
+                                  "title":  "Hadise - Aşk Kaç Beden Giyer",
+                                  "url":  "https://www.youtube.com/watch?v=8TfzS6koxM0"
+                              },
+                              {
+                                  "title":  "Hadise - Mesajımı Almıştır O",
+                                  "url":  "https://www.youtube.com/watch?v=ASoydJybFSk"
+                              },
+                              {
+                                  "title":  "Seda Sayan - Ah Geceler (Official Video)",
+                                  "url":  "https://www.youtube.com/watch?v=DfpeVaTy82M"
+                              },
+                              {
+                                  "title":  "Nazan Öncel - Erkekler De Yanar (Official Video)",
+                                  "url":  "https://www.youtube.com/watch?v=BPwTpPa0SU4"
+                              },
+                              {
+                                  "title":  "Sezen Aksu - Şanıma İnanma (Lyrics | Şarkı Sözleri)",
+                                  "url":  "https://www.youtube.com/watch?v=PAavIWxlvUo"
+                              },
+                              {
+                                  "title":  "Hande Yener - Alt Dudak (Official Video)",
+                                  "url":  "https://www.youtube.com/watch?v=7WjxpislYDc"
+                              },
+                              {
+                                  "title":  "Bengü - Saat 03.00 (By Erhan Bayrak) [Official Audio]",
+                                  "url":  "https://www.youtube.com/watch?v=YKwhDtqsZ0k"
+                              },
+                              {
+                                  "title":  "Kumralım",
+                                  "url":  "https://www.youtube.com/watch?v=UXK9s54VmxQ"
+                              },
+                              {
+                                  "title":  "Ajda Pekkan - Arada Sırada",
+                                  "url":  "https://www.youtube.com/watch?v=ZaCVJ7YglPQ"
+                              },
+                              {
+                                  "title":  "Ajda Pekkan - Yakar Geçerim",
+                                  "url":  "https://www.youtube.com/watch?v=FtkVE8pU_YA"
+                              },
+                              {
+                                  "title":  "Ajda Pekkan - Bambaşka Biri (Video Klip)",
+                                  "url":  "https://www.youtube.com/watch?v=FrjWcu1c0-4"
+                              },
+                              {
+                                  "title":  "TARKAN - Kış Güneşi (Official Music Video)",
+                                  "url":  "https://www.youtube.com/watch?v=-CxauCeQ_SQ"
+                              },
+                              {
+                                  "title":  "Yalın - Günaydın (Official Video)",
+                                  "url":  "https://www.youtube.com/watch?v=zpKa6CPEsn0"
+                              }
+                          ],
+                "createdAt":  "2026-10-30T12:50:47.176Z"
             },
-            {
-                "title": "Hadise - Aşk Kaç Beden Giyer",
-                "url": "https://www.youtube.com/watch?v=8TfzS6koxM0"
-            },
-            {
-                "title": "Sezen Aksu - Sen Ağlama (Official Audio)",
-                "url": "https://www.youtube.com/watch?v=nQXHwuQdArM"
-            }
-        ],
-        "createdAt": "2026-08-31T12:47:21.412Z"
-    },
-    "rvde_piyasa": {
-        "name": "RVDE PIYASA",
-        "songs": [
-            {
-                "title": "Ebru Yaşar & İsmail YK - Seviyorum Seni (Official Video)",
-                "url": "https://www.youtube.com/watch?v=rUKMIsDOT4Y"
-            },
-            {
-                "title": "Ebru Gündeş - Söyleyin",
-                "url": "https://www.youtube.com/watch?v=-XKi5PAAFp8"
-            },
-            {
-                "title": "Ebru Gündeş - Söyleyin",
-                "url": "https://www.youtube.com/watch?v=-XKi5PAAFp8"
-            },
-            {
-                "title": "Sezen Aksu - Sen Ağlama (Official Audio)",
-                "url": "https://www.youtube.com/watch?v=nQXHwuQdArM"
-            },
-            {
-                "title": "Sezen Aksu - Kaçın Kurası (Official Audio)",
-                "url": "https://www.youtube.com/watch?v=352QSI4nsQk"
-            },
-            {
-                "title": "Ebru Gündeş - Çingenem (Official Video)",
-                "url": "https://www.youtube.com/watch?v=uOGTROc4TQ4"
-            },
-            {
-                "title": "Hadise - Aşk Kaç Beden Giyer",
-                "url": "https://www.youtube.com/watch?v=8TfzS6koxM0"
-            },
-            {
-                "title": "İbrahim Tatlıses - Tombul Tombul (Official Audio)",
-                "url": "https://www.youtube.com/watch?v=O204GKn-Klk"
-            },
-            {
-                "title": "Tefo & Seko Ft. İbrahim Tatlıses - Kara Üzüm Habbesi (Official Video)",
-                "url": "https://www.youtube.com/watch?v=PMX_m5DbLpg"
-            },
-            {
-                "title": "Seda Sayan - Ah Geceler (Official Video)",
-                "url": "https://www.youtube.com/watch?v=DfpeVaTy82M"
-            },
-            {
-                "title": "TARKAN - Kuzu Kuzu (Official Music Video)",
-                "url": "https://www.youtube.com/watch?v=NAHRpEqgcL4"
-            },
-            {
-                "title": "Çağla - Saz mı Caz mı?",
-                "url": "https://www.youtube.com/watch?v=PPWl1FK2BRQ"
-            },
-            {
-                "title": "Ozan Doğulu feat. Ece Seçkin - Hoşuna mı Gidiyor",
-                "url": "https://www.youtube.com/watch?v=_fTE4NFEPI0"
-            },
-            {
-                "title": "Atiye - Salla (Official Music Video)",
-                "url": "https://www.youtube.com/watch?v=g_blQfiUSuo"
-            },
-            {
-                "title": "Ebru Gündeş - Yaparım Bilirsin",
-                "url": "https://www.youtube.com/watch?v=Z8FizcVEiJY"
-            },
-            {
-                "title": "Hakan Peker - Karam",
-                "url": "https://www.youtube.com/watch?v=F-AVZUpxTtQ"
-            },
-            {
-                "title": "Hakan Peker - Karam",
-                "url": "https://www.youtube.com/watch?v=F-AVZUpxTtQ"
-            },
-            {
-                "title": "Ajda Pekkan - Yakar Geçerim",
-                "url": "https://www.youtube.com/watch?v=FtkVE8pU_YA"
-            },
-            {
-                "title": "Oğuzhan Koç - Vermem Seni Ellere (Yol Arkadaşım Film Müziği)",
-                "url": "https://www.youtube.com/watch?v=r7k0wn2-bQY"
-            },
-            {
-                "title": "TARKAN - Dudu (Official Music Video)",
-                "url": "https://www.youtube.com/watch?v=SCZgGVqVsbY"
-            },
-            {
-                "title": "Sezen Aksu - Seni Yerler (Official Video)",
-                "url": "https://www.youtube.com/watch?v=IVE00F-2ZCw"
-            },
-            {
-                "title": "Kibariye  - Lafı mı Olur",
-                "url": "https://www.youtube.com/watch?v=H58wiWUjfIM"
-            },
-            {
-                "title": "Serdar Ortaç - Karabiberim (Official Video)",
-                "url": "https://www.youtube.com/watch?v=Cg16C85FyEQ"
-            },
-            {
-                "title": "Göksel - Aşkın Yalanmış (Official Video)",
-                "url": "https://www.youtube.com/watch?v=0PyRCEfLbwI"
-            },
-            {
-                "title": "Model - Değmesin Ellerimiz",
-                "url": "https://www.youtube.com/watch?v=odoK04z8exU"
-            },
-            {
-                "title": "Tülay Özer - Büklüm Büklüm",
-                "url": "https://www.youtube.com/watch?v=-1dGY8VaLYE"
-            },
-            {
-                "title": "Murat Dalkılıç - Neyleyim İstanbulu (Official Video)",
-                "url": "https://www.youtube.com/watch?v=hshb2JFauSM"
-            },
-            {
-                "title": "Gökçe - Her Şey Bitmedi Bitemez (Official Video)",
-                "url": "https://www.youtube.com/watch?v=ESG-df6p2HI"
-            },
-            {
-                "title": "Göksel - Uzaktan (Official Video)",
-                "url": "https://www.youtube.com/watch?v=KDqtQXeqVoY"
-            },
-            {
-                "title": "İrem - Hayalet Sevgilim (Official Audio)",
-                "url": "https://www.youtube.com/watch?v=YXikXG3tMeE"
-            },
-            {
-                "title": "Göksel - Sen Orda Yoksun (Official Video)",
-                "url": "https://www.youtube.com/watch?v=nV3WxRi3dgE"
-            }
-        ],
-        "createdAt": "2026-09-01T18:03:33.113Z"
-    }
+    "hareme_ozel":  {
+                        "name":  "HAREME OZEL",
+                        "songs":  [
+                                      {
+                                          "title":  "Candan Erçetin - Gamsız Hayat",
+                                          "url":  "https://www.youtube.com/watch?v=H450BoeBA8c"
+                                      },
+                                      {
+                                          "title":  "Hadise - Aşk Kaç Beden Giyer",
+                                          "url":  "https://www.youtube.com/watch?v=8TfzS6koxM0"
+                                      },
+                                      {
+                                          "title":  "Sezen Aksu - Sen Ağlama (Official Audio)",
+                                          "url":  "https://www.youtube.com/watch?v=nQXHwuQdArM"
+                                      }
+                                  ],
+                        "createdAt":  "2026-08-31T12:47:21.412Z"
+                    },
+    "rvde_piyasa":  {
+                        "name":  "RVDE PIYASA",
+                        "songs":  [
+                                      {
+                                          "title":  "Ebru Yaşar \u0026 İsmail YK - Seviyorum Seni (Official Video)",
+                                          "url":  "https://www.youtube.com/watch?v=rUKMIsDOT4Y"
+                                      },
+                                      {
+                                          "title":  "Ebru Gündeş - Söyleyin",
+                                          "url":  "https://www.youtube.com/watch?v=-XKi5PAAFp8"
+                                      },
+                                      {
+                                          "title":  "Ebru Gündeş - Söyleyin",
+                                          "url":  "https://www.youtube.com/watch?v=-XKi5PAAFp8"
+                                      },
+                                      {
+                                          "title":  "Sezen Aksu - Sen Ağlama (Official Audio)",
+                                          "url":  "https://www.youtube.com/watch?v=nQXHwuQdArM"
+                                      },
+                                      {
+                                          "title":  "Sezen Aksu - Kaçın Kurası (Official Audio)",
+                                          "url":  "https://www.youtube.com/watch?v=352QSI4nsQk"
+                                      },
+                                      {
+                                          "title":  "Ebru Gündeş - Çingenem (Official Video)",
+                                          "url":  "https://www.youtube.com/watch?v=uOGTROc4TQ4"
+                                      },
+                                      {
+                                          "title":  "Hadise - Aşk Kaç Beden Giyer",
+                                          "url":  "https://www.youtube.com/watch?v=8TfzS6koxM0"
+                                      },
+                                      {
+                                          "title":  "İbrahim Tatlıses - Tombul Tombul (Official Audio)",
+                                          "url":  "https://www.youtube.com/watch?v=O204GKn-Klk"
+                                      },
+                                      {
+                                          "title":  "Tefo \u0026 Seko Ft. İbrahim Tatlıses - Kara Üzüm Habbesi (Official Video)",
+                                          "url":  "https://www.youtube.com/watch?v=PMX_m5DbLpg"
+                                      },
+                                      {
+                                          "title":  "Seda Sayan - Ah Geceler (Official Video)",
+                                          "url":  "https://www.youtube.com/watch?v=DfpeVaTy82M"
+                                      },
+                                      {
+                                          "title":  "TARKAN - Kuzu Kuzu (Official Music Video)",
+                                          "url":  "https://www.youtube.com/watch?v=NAHRpEqgcL4"
+                                      },
+                                      {
+                                          "title":  "Çağla - Saz mı Caz mı?",
+                                          "url":  "https://www.youtube.com/watch?v=PPWl1FK2BRQ"
+                                      },
+                                      {
+                                          "title":  "Ozan Doğulu feat. Ece Seçkin - Hoşuna mı Gidiyor",
+                                          "url":  "https://www.youtube.com/watch?v=_fTE4NFEPI0"
+                                      },
+                                      {
+                                          "title":  "Atiye - Salla (Official Music Video)",
+                                          "url":  "https://www.youtube.com/watch?v=g_blQfiUSuo"
+                                      },
+                                      {
+                                          "title":  "Ebru Gündeş - Yaparım Bilirsin",
+                                          "url":  "https://www.youtube.com/watch?v=Z8FizcVEiJY"
+                                      },
+                                      {
+                                          "title":  "Hakan Peker - Karam",
+                                          "url":  "https://www.youtube.com/watch?v=F-AVZUpxTtQ"
+                                      },
+                                      {
+                                          "title":  "Hakan Peker - Karam",
+                                          "url":  "https://www.youtube.com/watch?v=F-AVZUpxTtQ"
+                                      },
+                                      {
+                                          "title":  "Ajda Pekkan - Yakar Geçerim",
+                                          "url":  "https://www.youtube.com/watch?v=FtkVE8pU_YA"
+                                      },
+                                      {
+                                          "title":  "Oğuzhan Koç - Vermem Seni Ellere (Yol Arkadaşım Film Müziği)",
+                                          "url":  "https://www.youtube.com/watch?v=r7k0wn2-bQY"
+                                      },
+                                      {
+                                          "title":  "TARKAN - Dudu (Official Music Video)",
+                                          "url":  "https://www.youtube.com/watch?v=SCZgGVqVsbY"
+                                      },
+                                      {
+                                          "title":  "Sezen Aksu - Seni Yerler (Official Video)",
+                                          "url":  "https://www.youtube.com/watch?v=IVE00F-2ZCw"
+                                      },
+                                      {
+                                          "title":  "Kibariye  - Lafı mı Olur",
+                                          "url":  "https://www.youtube.com/watch?v=H58wiWUjfIM"
+                                      },
+                                      {
+                                          "title":  "Serdar Ortaç - Karabiberim (Official Video)",
+                                          "url":  "https://www.youtube.com/watch?v=Cg16C85FyEQ"
+                                      },
+                                      {
+                                          "title":  "Göksel - Aşkın Yalanmış (Official Video)",
+                                          "url":  "https://www.youtube.com/watch?v=0PyRCEfLbwI"
+                                      },
+                                      {
+                                          "title":  "Model - Değmesin Ellerimiz",
+                                          "url":  "https://www.youtube.com/watch?v=odoK04z8exU"
+                                      },
+                                      {
+                                          "title":  "Tülay Özer - Büklüm Büklüm",
+                                          "url":  "https://www.youtube.com/watch?v=-1dGY8VaLYE"
+                                      },
+                                      {
+                                          "title":  "Murat Dalkılıç - Neyleyim İstanbulu (Official Video)",
+                                          "url":  "https://www.youtube.com/watch?v=hshb2JFauSM"
+                                      },
+                                      {
+                                          "title":  "Gökçe - Her Şey Bitmedi Bitemez (Official Video)",
+                                          "url":  "https://www.youtube.com/watch?v=ESG-df6p2HI"
+                                      },
+                                      {
+                                          "title":  "Göksel - Uzaktan (Official Video)",
+                                          "url":  "https://www.youtube.com/watch?v=KDqtQXeqVoY"
+                                      },
+                                      {
+                                          "title":  "İrem - Hayalet Sevgilim (Official Audio)",
+                                          "url":  "https://www.youtube.com/watch?v=YXikXG3tMeE"
+                                      },
+                                      {
+                                          "title":  "Göksel - Sen Orda Yoksun (Official Video)",
+                                          "url":  "https://www.youtube.com/watch?v=nV3WxRi3dgE"
+                                      }
+                                  ],
+                        "createdAt":  "2026-09-01T18:03:33.113Z"
+                    }
 }
